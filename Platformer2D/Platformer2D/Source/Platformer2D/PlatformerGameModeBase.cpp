@@ -28,7 +28,7 @@ APlatformerGameModeBase::APlatformerGameModeBase() :
 	MarioPlayerStartLocation(),
 	CoinPickupTemplate(nullptr),
 	BreakableBlockTemplate(nullptr),
-	CoinSwitchDuration(10.0),
+	CoinSwitchTimer(10.0),
 	isCoinSwitchPressed(false)
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -91,13 +91,13 @@ void APlatformerGameModeBase::Tick(float DeltaTime)
 
 	if (isCoinSwitchPressed == true)
 	{
-		CoinSwitchDuration -= DeltaTime;
+		CoinSwitchTimer -= DeltaTime;
 
-		if (CoinSwitchDuration <= 0.0f)
+		if (CoinSwitchTimer <= 0.0f)
 		{
 			EndToggleCoinsAndBlocks();
 			isCoinSwitchPressed = false;
-			CoinSwitchDuration = 10.0f;
+			CoinSwitchTimer = 10.0f;
 		}
 	}
 }
@@ -173,7 +173,7 @@ void APlatformerGameModeBase::OnMarioTransformEnded()
 
 void APlatformerGameModeBase::OnCoinSwitchPressed()
 {
-	CoinSwitchDuration = 10.0f;
+	CoinSwitchTimer = 10.0f;
 	isCoinSwitchPressed = true;
 	BeginToggleCoinsAndBlocks();
 
@@ -192,7 +192,7 @@ void APlatformerGameModeBase::BeginToggleCoinsAndBlocks()
 	SpawnParams.Owner = this;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-	// COINS
+	// coin
 	for (int i = 0; i < coinPickupActors.Num(); i++)
 	{
 		FVector coinloc = coinPickupActors[i]->GetActorLocation();
@@ -203,7 +203,7 @@ void APlatformerGameModeBase::BeginToggleCoinsAndBlocks()
 			world->SpawnActor<ABreakableBlock>(BreakableBlockTemplate, SpawnTransform, SpawnParams);
 		}
 	}
-	// DESTROY THE COINS
+	// get rid of blocks
 	for (AActor* Actor : coinPickupActors)
 	{
 		if (IsValid(Actor))
@@ -213,7 +213,7 @@ void APlatformerGameModeBase::BeginToggleCoinsAndBlocks()
 	}
 	coinPickupActors.Empty();
 
-	// BLOCKS
+	// blocks
 	for (int i = 0; i < breakableBlockActors.Num(); i++)
 	{
 		FVector brickPos = breakableBlockActors[i]->GetActorLocation();
@@ -225,7 +225,7 @@ void APlatformerGameModeBase::BeginToggleCoinsAndBlocks()
 			coin->UseStaticCoin();
 		}
 	}
-	// DESTROY THE BLOCKS
+	// destroy blocks
 	for (AActor* Actor : breakableBlockActors)
 	{
 		if (IsValid(Actor))
@@ -239,7 +239,7 @@ void APlatformerGameModeBase::BeginToggleCoinsAndBlocks()
 
 void APlatformerGameModeBase::EndToggleCoinsAndBlocks()
 {
-	// same thing as above but blocks first and then coins
+	// same as BeginToggle but blocks first
 	TArray<AActor*> coinPickupActors;
 	TArray<AActor*> breakableBlockActors;
 
@@ -251,7 +251,7 @@ void APlatformerGameModeBase::EndToggleCoinsAndBlocks()
 	SpawnParams.Owner = this;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-	// BLOCKS
+	// blocks
 	for (int i = 0; i < breakableBlockActors.Num(); i++)
 	{
 		FVector brickPos = breakableBlockActors[i]->GetActorLocation();
@@ -262,7 +262,7 @@ void APlatformerGameModeBase::EndToggleCoinsAndBlocks()
 			world->SpawnActor<ACoinPickup>(CoinPickupTemplate, SpawnTransform, SpawnParams);
 		}
 	}
-	// DESTROY THE BLOCKS
+	// destroy blocks
 	for (AActor* Actor : breakableBlockActors)
 	{
 		if (IsValid(Actor))
@@ -272,18 +272,18 @@ void APlatformerGameModeBase::EndToggleCoinsAndBlocks()
 	}
 	breakableBlockActors.Empty();
 
-	// COINS
+	// coins
 	for (int i = 0; i < coinPickupActors.Num(); i++)
 	{
 		FVector coinloc = coinPickupActors[i]->GetActorLocation();
-		// spawn block at coin loc
+		// spawning blocks at coin loactions
 		if (world != nullptr)
 		{
 			FTransform SpawnTransform(coinloc);
 			world->SpawnActor<ABreakableBlock>(BreakableBlockTemplate, SpawnTransform, SpawnParams);
 		}
 	}
-	// DESTROY THE COINS
+	// destroy coins
 	for (AActor* Actor : coinPickupActors)
 	{
 		if (IsValid(Actor))

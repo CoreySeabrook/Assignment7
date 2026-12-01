@@ -17,6 +17,7 @@ ACoinPickup::ACoinPickup()
 
 void ACoinPickup::UseStaticCoin()
 {
+	//TO DO
 	UPaperFlipbook* flipbook = nullptr;
 
 	flipbook = StaticCoinFlipbook;

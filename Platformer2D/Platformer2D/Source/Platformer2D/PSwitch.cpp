@@ -16,10 +16,8 @@ APSwitch::APSwitch()
 	, BoxComponent(nullptr)
 	, FlipbookComponent(nullptr)
 {
-	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
-	// Create the Sphere component and set it as the root component
 	BoxComponent = CreateDefaultSubobject<UBoxComponent>("PSwitchBoxComponent");
 	BoxComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	BoxComponent->SetCollisionProfileName("BlockAllDynamic");
@@ -32,7 +30,7 @@ APSwitch::APSwitch()
 	BoxComponent->OnComponentHit.AddDynamic(this, &APSwitch::OnHit);
 	RootComponent = BoxComponent;
 
-	// Create the Flipbook component and attach it to the root component
+	// Create Flipbook component
 	FlipbookComponent = CreateDefaultSubobject<UPaperFlipbookComponent>("PSwitchFlipbook");
 	FlipbookComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	FlipbookComponent->SetCollisionProfileName("NoCollision");
@@ -41,7 +39,7 @@ APSwitch::APSwitch()
 	Tags.Add("PSwitch");
 }
 
-// Called when the game starts or when spawned
+// Called at the start of game or when spawned in
 void APSwitch::BeginPlay()
 {
 	Super::BeginPlay();
@@ -81,12 +79,12 @@ void APSwitch::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPri
 	{
 		if (Hit.Normal.Z <= -0.7f)
 		{
-			// Mario landed on PSwitch
+			// when mario lands on PSwitch
 			if (State == ECoinSwitchState::Unpressed)
 			{
 				SetState(ECoinSwitchState::Pressed);
 				BoxComponent->SetCollisionProfileName("NoCollision");
-				// activate OnCoinSwitchPressed from game base
+				// activate OnCoinSwitchPressed inside of game base
 				APlatformerGameModeBase* gameMode = GetWorld()->GetAuthGameMode<APlatformerGameModeBase>();
 				if (gameMode != nullptr)
 				{

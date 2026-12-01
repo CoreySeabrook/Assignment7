@@ -20,7 +20,7 @@ class PLATFORMER2D_API APSwitch : public AActor
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this actor's properties
+	// Set default values
 	APSwitch();
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
@@ -39,7 +39,6 @@ protected:
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 public:

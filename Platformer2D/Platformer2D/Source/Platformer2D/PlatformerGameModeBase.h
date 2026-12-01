@@ -66,7 +66,7 @@ private:
 	UPROPERTY() class AMarioTransform* MarioTransform;
 	FVector MarioPlayerStartLocation;
 
-	float CoinSwitchDuration = 0.0;
+	float CoinSwitchTimer = 0.0;
 
 public:
 	bool isCoinSwitchPressed;
